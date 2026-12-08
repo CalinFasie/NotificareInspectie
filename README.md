@@ -2,6 +2,11 @@
 
 Aplicație Windows pentru vehicule, CRP, inspecții și notificări email.
 
+Versiunea GUI pregătită pentru release este 1.3.0. Include gestionarea
+Echipamentelor și SDV, export Excel și instrumente administrative pentru
+importul inițial. Runnerul de notificări v1.2.2 rămâne separat și operațional;
+importul automat este restricționat la testare. Detalii în [operațiuni](docs/OPERATIONS.md).
+
 ## Documentație de proiect
 
 - [Instrucțiuni pentru agenți](AGENTS.md)
@@ -47,17 +52,12 @@ Comanda cu `--dry-run` citește baza și afișează alertele, fără emailuri sa
 actualizări SQL. Comanda fără acest argument trimite emailuri reale; comenzile
 Python de mai sus sunt pentru dezvoltare și validare controlată.
 
-Arhitectura de producție aprobată centralizează notificările pe `srv-sql`:
-colegii vor folosi `VehicleCheck-1.2.1.exe` fără secret SMTP, iar serverul va rula
-`VehicleCheck-Notifications-1.2.1.exe` într-o singură sarcină programată, cu
-acces CARSM și `VEHICLECHECK_SMTP_PASSWORD` disponibilă doar identității sarcinii.
-Ambele executabile v1.2.1 au fost construite, iar versiunea este gata pentru
-lansare. Validarea DAY27 `--dry-run` a ieșit cu codul 0 și procesarea s-a
-încheiat cu succes; nu au existat vehicule eligibile pentru previzualizare și nu
-s-au trimis emailuri sau actualizat marker-ele SQL. Verificarea GUI a deschis o
-fereastră receptivă cu titlul `VehicleCheck v1.2.1`. Implementarea pe `srv-sql`
-și configurarea sarcinii programate rămân în așteptare. Nu configurați
-trimiterea separată de pe calculatoarele colegilor.
+The v1.2.2 notification runner was deployed centrally on `srv-sql` through SQL
+Server Agent; the first automatic run was production verified on 2026-10-09.
+Colleague GUI installations do not require the SMTP secret. Current production
+state was not rechecked on 2026-12-08. See [Operations](docs/OPERATIONS.md) for
+the production configuration and historical validation. Do not configure separate
+notification sending on colleague PCs.
 
 Administratorii pot adăuga, edita și activa/dezactiva utilizatori din Configurare.
 Butonul „Schimbă alocarea” permite administratorilor schimbarea Seller/Advisor

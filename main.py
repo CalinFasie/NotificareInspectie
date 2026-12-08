@@ -6,6 +6,10 @@ from config import app_today
 from version import APP_VERSION
 
 import db
+import inventory_db
+import equipment_ui
+import sdv_ui
+import pyodbc
 
 
 DATE_FORMAT = "%Y-%m-%d"
@@ -85,6 +89,40 @@ def can_invoice(user):
 
 def can_manage_config(user):
     return user.Role == "ADMIN"
+
+
+class InventoryPermissionUpdateError(RuntimeError):
+    def __init__(self, completed):
+        super().__init__("Nu au putut fi salvate toate permisiunile Inventory.")
+        self.completed = tuple(completed)
+
+
+def update_inventory_permissions(config_id, previous, desired):
+    completed = []
+    for module in ("EQUIPMENT", "SDV"):
+        if previous[module] != desired[module]:
+            try:
+                inventory_db.set_access(config_id, module, desired[module])
+            except Exception as exc:
+                raise InventoryPermissionUpdateError(completed) from exc
+            completed.append(module)
+    return tuple(completed)
+
+
+def inventory_error_message(exc):
+    unavailable = getattr(inventory_db, "InventoryUnavailable", ())
+    if isinstance(exc, unavailable):
+        return "Administrarea Inventory nu este disponibilă; migrarea lipsește."
+    if isinstance(exc, PermissionError):
+        return "Contul nu mai este activ sau nu are drepturile necesare."
+    if isinstance(exc, pyodbc.Error):
+        state = str(exc.args[0]) if exc.args else ""
+        if state.startswith("08") or state.startswith("HYT"):
+            return "Conexiunea la baza de date nu este disponibilă."
+        if any(code in str(exc) for code in ("51011", "51012", "51013", "51104", "51203")):
+            return "Identitatea sau drepturile Inventory au fost refuzate de server."
+        return "Verificarea Inventory a eșuat pe serverul SQL."
+    return "A apărut o eroare neașteptată la verificarea Inventory."
 
 
 def parse_date(value):
@@ -200,14 +238,124 @@ class VehicleCheckApp:
         self.root.title(f"VehicleCheck v{APP_VERSION}")
         self.root.geometry("1250x650")
 
+        self.notebook = ttk.Notebook(root)
+        self.notebook.pack(fill="both", expand=True)
+        self.vehicle_tab = ttk.Frame(self.notebook)
+        self.notebook.add(self.vehicle_tab, text="Vehicule")
+        self.notebook.select(self.vehicle_tab)
+        self.inventory_tabs = {}
+        self._inventory_error_notified = False
+        self.notebook.bind("<<NotebookTabChanged>>", self.on_inventory_tab_changed)
+
         self.create_header()
         self.create_table()
         self.create_buttons()
 
         self.refresh()
+        self.sync_inventory_tabs()
+        self.root.after(30000, self._poll_inventory_tabs)
+
+    def _remove_inventory_tab(self, module):
+        tab = self.inventory_tabs.pop(module, None)
+        if tab is not None:
+            try:
+                self.notebook.forget(tab.frame)
+            finally:
+                try:
+                    tab.destroy()
+                except Exception:
+                    try:
+                        tab.frame.destroy()
+                    finally:
+                        raise
+
+    def _clear_inventory_tabs(self):
+        failed = False
+        for module in list(self.inventory_tabs):
+            try:
+                self._remove_inventory_tab(module)
+            except Exception:
+                failed = True
+        return failed
+
+    def sync_inventory_tabs(self):
+        """Refresh authorized tabs; an error closes all Inventory views."""
+        try:
+            permissions = inventory_db.permission_snapshot()
+            for module in list(self.inventory_tabs):
+                if module not in permissions:
+                    self._remove_inventory_tab(module)
+            for module, label, implementation in (
+                ("EQUIPMENT", "Echipamente", equipment_ui),
+                ("SDV", "SDV", sdv_ui),
+            ):
+                if module in permissions and module not in self.inventory_tabs:
+                    if module not in inventory_db.permission_snapshot():
+                        continue
+                    tab = implementation.create(
+                        self.notebook, lambda current=module: self.require_inventory_access(current)
+                    )
+                    try:
+                        self.notebook.add(tab.frame, text=label)
+                    except Exception:
+                        tab.destroy()
+                        raise
+                    self.inventory_tabs[module] = tab
+            self._inventory_error_notified = False
+        except Exception as exc:
+            self._clear_inventory_tabs()
+            if isinstance(exc, inventory_db.InventoryUnavailable):
+                self._inventory_error_notified = False
+                return
+            if not getattr(self, "_inventory_error_notified", False):
+                messagebox.showerror(
+                    "Acces Inventory",
+                    inventory_error_message(exc) + " Modulele Inventory au fost închise.",
+                    parent=self.root,
+                )
+                self._inventory_error_notified = True
+
+    def _poll_inventory_tabs(self):
+        try:
+            self.sync_inventory_tabs()
+        finally:
+            if self.root.winfo_exists():
+                self.root.after(30000, self._poll_inventory_tabs)
+
+    def require_inventory_access(self, module):
+        try:
+            allowed = module in inventory_db.permission_snapshot()
+        except Exception:
+            self._clear_inventory_tabs()
+            raise
+        if not allowed:
+            self._remove_inventory_tab(module)
+            raise PermissionError("Accesul la acest modul nu mai este disponibil.")
+
+    def on_inventory_tab_changed(self, _event):
+        selected = self.notebook.select()
+        for module, tab in list(self.inventory_tabs.items()):
+            if selected != str(tab.frame):
+                continue
+            try:
+                self.require_inventory_access(module)
+                tab.load()
+            except PermissionError:
+                self._remove_inventory_tab(module)
+                return
+            except inventory_db.InventoryUnavailable:
+                return
+            except Exception as exc:
+                self._clear_inventory_tabs()
+                messagebox.showerror(
+                    "Acces Inventory",
+                    inventory_error_message(exc) + " Modulele Inventory au fost închise.",
+                    parent=self.root,
+                )
+            return
 
     def create_header(self):
-        frame = ttk.Frame(self.root)
+        frame = ttk.Frame(self.vehicle_tab)
         frame.pack(
             fill="x",
             padx=10,
@@ -240,7 +388,7 @@ class VehicleCheckApp:
         ).pack(side="right")
 
     def create_table(self):
-        frame = ttk.Frame(self.root)
+        frame = ttk.Frame(self.vehicle_tab)
         frame.pack(
             fill="both",
             expand=True,
@@ -328,7 +476,7 @@ class VehicleCheckApp:
         )
 
     def create_buttons(self):
-        frame = ttk.Frame(self.root)
+        frame = ttk.Frame(self.vehicle_tab)
         frame.pack(
             fill="x",
             padx=10,
@@ -1291,6 +1439,11 @@ class VehicleCheckApp:
         selected = {"id": None}
         users = {}
         entries = {}
+        permission_values = {name: tk.BooleanVar(master=window, value=False)
+                             for name in ("EQUIPMENT", "SDV")}
+        permission_state = {"loaded": False, "original": {}}
+        permission_status = tk.StringVar(master=window, value="Selectează un utilizator existent.")
+        permission_checks = {}
         for row, field in enumerate(fields, start=1):
             ttk.Label(window, text=field).grid(row=row, column=0, sticky="e")
             if field == "Role":
@@ -1300,6 +1453,42 @@ class VehicleCheckApp:
                 entry = ttk.Entry(window, textvariable=values[field], width=40)
             entry.grid(row=row, column=1, padx=8, pady=4, sticky="w")
             entries[field] = entry
+
+        for row, (module, label) in enumerate((("EQUIPMENT", "Acces Echipamente"),
+                                                ("SDV", "Acces SDV")), start=6):
+            check = ttk.Checkbutton(window, text=label, variable=permission_values[module], state="disabled")
+            check.grid(row=row, column=1, padx=8, pady=3, sticky="w")
+            permission_checks[module] = check
+        ttk.Label(window, textvariable=permission_status, wraplength=480).grid(
+            row=8, column=0, columnspan=3, padx=8, sticky="w")
+
+        def disable_permissions(message):
+            permission_state["loaded"] = False
+            permission_state["original"] = {}
+            permission_status.set(message)
+            for name in permission_values:
+                permission_values[name].set(False)
+                permission_checks[name].configure(state="disabled")
+
+        def load_permissions(config_id):
+            disable_permissions("Permisiunile Inventory nu sunt disponibile.")
+            try:
+                self.require_permission(can_manage_config)
+                granted = inventory_db.get_user_permissions(config_id)
+            except inventory_db.InventoryUnavailable:
+                disable_permissions("Administrarea Inventory nu este disponibilă; migrarea lipsește.")
+                return
+            except Exception as exc:
+                disable_permissions("Permisiunile Inventory nu au putut fi verificate.")
+                messagebox.showerror("Acces Inventory", inventory_error_message(exc), parent=window)
+                return
+            original = {name: name in granted for name in permission_values}
+            permission_state["original"] = original
+            permission_state["loaded"] = True
+            permission_status.set("Permisiunile se salvează separat de datele utilizatorului.")
+            for name, enabled in original.items():
+                permission_values[name].set(enabled)
+                permission_checks[name].configure(state="normal")
 
         def refresh():
             rows = db.get_config_users()
@@ -1320,6 +1509,7 @@ class VehicleCheckApp:
                 for field in fields:
                     values[field].set(getattr(user, field) or "")
                 entries["Username"].configure(state="readonly")
+                load_permissions(user.ConfigID)
 
         def new():
             selected["id"] = None
@@ -1327,6 +1517,7 @@ class VehicleCheckApp:
             tree.selection_remove(*tree.selection())
             for value in values.values():
                 value.set("")
+            disable_permissions("Salvează utilizatorul nou înainte de a administra permisiunile.")
 
         def save():
             try:
@@ -1352,6 +1543,25 @@ class VehicleCheckApp:
                     ):
                         raise ValueError("Nu poți schimba propriul username sau rol în sesiunea curentă.")
                     db.update_config_user(selected["id"], *data[:4], data[4] or None)
+                    if permission_state["loaded"]:
+                        desired = {name: var.get() for name, var in permission_values.items()}
+                        try:
+                            update_inventory_permissions(selected["id"], permission_state["original"], desired)
+                        except InventoryPermissionUpdateError as exc:
+                            details = ", ".join(exc.completed) if exc.completed else "niciuna"
+                            messagebox.showwarning(
+                                "Salvare parțială",
+                                "Datele utilizatorului au fost salvate, dar nu toate permisiunile "
+                                f"Inventory au putut fi salvate. Modificări confirmate: {details}. "
+                                "Verifică permisiunile reîncărcate înainte de a continua.",
+                                parent=window,
+                            )
+                            self.sync_inventory_tabs()
+                            refresh()
+                            tree.selection_set(str(selected["id"]))
+                            load_permissions(selected["id"])
+                            return
+                        self.sync_inventory_tabs()
                 refresh()
                 new()
             except Exception as exc:
@@ -1372,9 +1582,9 @@ class VehicleCheckApp:
                 messagebox.showerror("Eroare", str(exc), parent=window)
 
         tree.bind("<<TreeviewSelect>>", select)
-        ttk.Button(window, text="Utilizator nou", command=new).grid(row=6, column=0, pady=10)
-        ttk.Button(window, text="Salvează", command=save).grid(row=6, column=1, pady=10)
-        ttk.Button(window, text="Activează / Dezactivează", command=toggle_active).grid(row=6, column=2)
+        ttk.Button(window, text="Utilizator nou", command=new).grid(row=9, column=0, pady=10)
+        ttk.Button(window, text="Salvează", command=save).grid(row=9, column=1, pady=10)
+        ttk.Button(window, text="Activează / Dezactivează", command=toggle_active).grid(row=9, column=2)
         try:
             refresh()
         except Exception as exc:

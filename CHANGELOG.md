@@ -2,7 +2,15 @@
 
 This changelog records published source releases and verified local build artifacts. Release candidates are not published until separate Git release steps are completed.
 
-## v1.2.2 — Patch release candidate
+## v1.3.0 — GUI release candidate
+
+- Updates the GUI application version to 1.3.0 with Inventory equipment and SDV modules, Excel export, and administrative initial import tooling.
+- The operator confirmed Inventory revision 3 was applied to `srv-sql` / CARSM, Windows identities and module access were configured, and the initial administrative import and functional checks completed: 41 equipment, 30 equipment inspections, 323 SDV, and 0 SDV movements.
+- Existing SQL roles remain unchanged; the operator accepts the `db_owner` privilege risk. Automatic import remains restricted to testing. No SQL or live production verification was performed for this release preparation.
+- The v1.2.2 notification runner remains operational and is not changed by this GUI version update.
+- Release checks: pending in this working tree. Source publication and release tag have not been performed.
+
+## v1.2.2 — Published (commit `9305b88`, tag `v1.2.2`)
 
 This patch adds a controlled SMTP connectivity test to the centralized notification CLI. It is prepared from the published v1.2.1 source state at commit `32ce2fb` (tag `v1.2.1`). The existing `v1.2.0` and `v1.2.1` tags are unchanged.
 
@@ -19,13 +27,13 @@ This patch adds a controlled SMTP connectivity test to the centralized notificat
 - The full test suite passed: 58 tests, 0 failures, 0 errors. `git diff --check` passed.
 - Both specs built with `--clean` using PyInstaller 6.22.2. GUI size: 11,841,577 bytes. Notification size: 9,159,730 bytes. Product names, descriptions, and version metadata were verified.
 - Notification `--help` exited 0 and displayed `--type`, all four notification types, `--dry-run`, and `--smtp-test-recipient`.
-- Centralized notification deployment to `srv-sql` remains pending.
+- The v1.2.2 notification runner was deployed on `srv-sql` through SQL Server Agent. The owner confirmed receipt of a controlled SMTP test and a successful manually started normal run. The first scheduled automatic run was production verified on 2026-10-09 from owner-provided job history; successful processing does not prove delivery of every email. Production state was not rechecked on 2026-12-08.
 
 ## v1.2.1 — Published (commit `32ce2fb`, tag `v1.2.1`, 2026-10-08)
 
-- The published v1.2.1 source is at commit `32ce2fb`; local `main` and `origin/main` are synchronized there. Both v1.2.0 and v1.2.1 tags remain unchanged.
+- The published v1.2.1 source is at commit `32ce2fb`; local `main` and `origin/main` were synchronized there at publication. Both v1.2.0 and v1.2.1 tags remain unchanged.
 - The v1.2.1 GUI and notification executables were built and validated before publication. The GUI smoke check opened a responsive window; notification `--help` passed, and its DAY27 dry-run exited 0 with successful processing and zero previews. The owner reported the separate v1.2.0 DAY27 rerun succeeded with SQL access, sent no email, and updated no marker.
-- Centralized notification deployment to `srv-sql` remains pending.
+- At the v1.2.1 release, centralized notification deployment to `srv-sql` remained pending.
 
 ## v1.2.0 — Published (commit `ee1a255`, tag `v1.2.0`, 2026-10-08)
 
@@ -34,7 +42,7 @@ This patch adds a controlled SMTP connectivity test to the centralized notificat
 - Prepared VehicleCheck v1.2.0 with a single `APP_VERSION` source, matching GUI title, and a maintained one-file Windows spec that derives executable naming and version metadata from that constant.
 - Built `dist/VehicleCheck-1.2.0.exe`; the owner manually launched it and confirmed the GUI opened and the application ran successfully. **VehicleCheck v1.2.0 GUI SMOKE TEST: PASS.**
 - The full test suite passed: 54 tests, 0 failures, 0 errors. The PyInstaller build succeeded and Windows version metadata was verified.
-- Published source state: commit `ee1a255`, tag `v1.2.0`. `main` and `origin/main` were subsequently synchronized and now point to the published v1.2.1 commit `32ce2fb`.
+- Published source state: commit `ee1a255`, tag `v1.2.0`. `main` and `origin/main` were subsequently synchronized at the published v1.2.1 commit `32ce2fb`.
 - Built the separate `dist/VehicleCheck-Notifications-1.2.0.exe` from `notifications.py` (9,160,901 bytes, PyInstaller 6.22.2). It is one-file, console-enabled, uses shared version metadata, and has no embedded SMTP password. `--help` exited 0 and showed all supported options.
 - The initial packaging-task `--type DAY27 --dry-run` attempt exited 1 without preview lines. The owner later reported a rerun with SQL access and successful processing, exit code 0, no email sent, and no marker update. The v1.2.1 executable received a separate successful dry-run; see its entry above.
 - Notification EXE status: **built / deployment pending**. No file was copied to `srv-sql`, and no scheduled task was created. The GUI binary design was not changed.
@@ -56,7 +64,7 @@ This patch adds a controlled SMTP connectivity test to the centralized notificat
 
 ## Release history
 
-The previous released source version was `1.1.0` (version commit `63c4db8`, dated 2026-09-14). VehicleCheck v1.2.0 remains published from commit `ee1a255` under tag `v1.2.0`, and v1.2.1 is published from commit `32ce2fb` under tag `v1.2.1`. v1.2.2 is a patch release candidate. Central notification deployment remains pending.
+The previous released source version was `1.1.0` (version commit `63c4db8`, dated 2026-09-14). VehicleCheck v1.2.0 remains published from commit `ee1a255` under tag `v1.2.0`, v1.2.1 from commit `32ce2fb` under tag `v1.2.1`, and v1.2.2 from commit `9305b88` under tag `v1.2.2`.
 
 ## Technical debt / deferred risks
 

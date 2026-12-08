@@ -41,7 +41,8 @@ Read `docs/PROJECT_STATUS.md`, `docs/DECISIONS.md`, and `docs/OPERATIONS.md` bef
 - The owner confirms DAY27 SMTP delivery and real DAY27 send were verified in production. This historical fact does not authorize an agent to send another email.
 - F-01 (notification CLI entry point) is fixed. F-02 identity behavior and F-03 ODBC/encryption/certificate behavior are owner-accepted deferred risks; do not mark them fixed or change them without authorization.
 - F-07 remains a recommended design change only: a transactional notification outbox/audit table has not been implemented or migrated.
-- Centralized notification execution is planned. `srv-sql` is a Windows Server under consideration as the host, not a confirmed deployment.
+- The v1.2.2 notification runner was deployed centrally on `srv-sql`, with the `VehicleCheck Notifications` SQL Server Agent job scheduled daily at 08:00 Europe/Bucharest. The first automatic run on 2026-10-09 is production verified from owner-provided job history. Current production state was not rechecked on 2026-12-08; see `docs/OPERATIONS.md`.
+- The 1.3.0 GUI release preparation includes Inventory equipment and SDV. The operator confirms revision 3 was applied to CARSM, identities/access configured, and initial import/functionality verified (41 equipment, 30 inspections, 323 SDV, 0 movements). This is owner-confirmed history, not independently repeated. Existing SQL roles remain unchanged; the operator accepts the `db_owner` risk. Automated import remains test-only. The v1.2.2 notification runner remains operational.
 
 ## UI
 

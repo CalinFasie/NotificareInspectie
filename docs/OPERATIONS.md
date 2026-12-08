@@ -1,5 +1,20 @@
 # Operations guide
 
+## GUI v1.3.0 release preparation
+
+The operator confirms Inventory revision 3 was applied on `srv-sql` / CARSM,
+Windows identities and module access were configured, and initial administrative
+import and functional checks completed: 41 equipment, 30 equipment inspections,
+323 SDV and 0 SDV movements. These are operator-confirmed results, not repeated
+in this release preparation. Existing SQL roles remain unchanged; the operator
+accepts the `db_owner` privilege risk. Automatic import remains test-only. No
+SQL was run as part of this release preparation. The v1.2.2 notification runner
+remains operational and is separate from the GUI version.
+
+The GUI artifact name for this version is `VehicleCheck-1.3.0.exe`. Build and
+installation state must be recorded separately; colleague PC installation is
+not inferred from a local build.
+
 This guide describes VehicleCheck v1.2.2 production operations. The notification runner is deployed on `srv-sql` and configured as a SQL Server Agent job. A controlled SMTP test, a manual Agent run, and the first automatic scheduled run have each been confirmed separately. The first automatic run is **PRODUCTION VERIFIED — 2026-10-09** from the exported SQL Server Agent Job History.
 
 ## Workstation GUI
@@ -214,6 +229,6 @@ Tests mock external SQL/SMTP services. The full test suite passed after the F-06
 
 `VehicleCheck.spec` remains the one-file, windowed GUI build from `main.py`; its design is unchanged. The maintained `VehicleCheck-Notifications.spec` is a separate one-file console build from `notifications.py`, shares `APP_VERSION` from `version.py`, collects `tzdata`, and uses PyInstaller's normal `pyodbc` analysis. It excludes Tkinter and does not require `main.py` or GUI resources. PyInstaller 6.22.2 is installed in the project virtual environment; it is not listed in `requirements.txt`.
 
-VehicleCheck v1.2.0 remains published at commit `ee1a255`, tag `v1.2.0`. VehicleCheck v1.2.2 is committed and pushed to `main` at `9305b88`, tag `v1.2.2`; local `main` and `origin/main` are synchronized there. The v1.2.2 GUI build is `VehicleCheck-1.2.2.exe`; installation on all colleague PCs has not been verified. The notification EXE was built at `dist/VehicleCheck-Notifications-1.2.2.exe` (9,159,730 bytes) and deployed at `C:\VehicleCheck\VehicleCheck-Notifications-1.2.2.exe`. Its version metadata and CLI `--help` were verified. SMTP testing, the normal manual run, and the first automatic scheduled run are separate owner-confirmed validations; the scheduled run on 2026-10-09 completed processing successfully, without proving delivery of every individual email.
+VehicleCheck v1.2.0 remains published at commit `ee1a255`, tag `v1.2.0`. VehicleCheck v1.2.2 was published at release commit `9305b88`, tag `v1.2.2`. On 2026-12-08, local `main` and GitHub `main` were verified at baseline commit `02eb6af`. The v1.2.2 GUI build is `VehicleCheck-1.2.2.exe`; installation on all colleague PCs has not been verified. The notification EXE was built at `dist/VehicleCheck-Notifications-1.2.2.exe` (9,159,730 bytes) and deployed at `C:\VehicleCheck\VehicleCheck-Notifications-1.2.2.exe`. Its version metadata and CLI `--help` were verified. SMTP testing, the normal manual run, and the first automatic scheduled run are separate owner-confirmed validations; the scheduled run on 2026-10-09 completed processing successfully, without proving delivery of every individual email. Current production state was not rechecked on 2026-12-08.
 
 v1.2.1 is published at commit `32ce2fb`, tag `v1.2.1`; its GUI and notification builds, tests, notification help, DAY27 dry-run, and GUI smoke check passed before publication. The v1.2.2 local builds used PyInstaller 6.22.2: `VehicleCheck-1.2.2.exe` (11,841,577 bytes) and `VehicleCheck-Notifications-1.2.2.exe` (9,159,730 bytes). The full suite passed (58 tests, 0 failures, 0 errors), and notification `--help` exited 0. The notification runner is now deployed on `srv-sql`; SQL Server Agent configuration and the successful manual production run are owner-confirmed. The first automatic scheduled execution is **PRODUCTION VERIFIED — 2026-10-09** as recorded above.

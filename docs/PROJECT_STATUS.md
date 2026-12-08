@@ -1,6 +1,17 @@
 # Project status
 
-**Status date:** 2026-10-09
+## GUI v1.3.0 release preparation
+
+The operator confirms Inventory revision 1 / script revision 3 was applied to
+`srv-sql` / CARSM, Windows identities and module access were configured, and the
+initial administrative import and functional checks completed: 41 equipment,
+30 equipment inspections, 323 SDV, and 0 SDV movements. These facts were not
+independently repeated. Existing SQL roles remain unchanged; the operator
+accepts the `db_owner` privilege risk. Automated import remains test-only.
+The v1.2.2 notification runner remains operational. Release tests and GUI build
+are pending until verified in this work session; no publication is implied.
+
+**Baseline verification date:** 2026-12-08
 
 **Application:** VehicleCheck
 
@@ -10,11 +21,18 @@
 
 **Business timezone:** Europe/Bucharest
 
-VehicleCheck v1.2.0 is published at commit `ee1a255`, tag `v1.2.0`. v1.2.1 is published at commit `32ce2fb`, tag `v1.2.1`. VehicleCheck v1.2.2 is committed and pushed at `9305b88`, tag `v1.2.2`; local `main` and `origin/main` are synchronized there. Its notification runner is deployed on `srv-sql` and the SQL Server Agent job is configured. The first automatic scheduled execution is **PRODUCTION VERIFIED — 2026-10-09** from owner-provided SQL Server Agent Job History. Owner-confirmed production results are identified separately from checks performed in this task.
+VehicleCheck v1.2.0 is published at commit `ee1a255`, tag `v1.2.0`. v1.2.1 is published at commit `32ce2fb`, tag `v1.2.1`. VehicleCheck v1.2.2 is published at release commit `9305b88`, tag `v1.2.2`. Its notification runner was deployed on `srv-sql` and the SQL Server Agent job configured. The first automatic scheduled execution is **PRODUCTION VERIFIED — 2026-10-09** from owner-provided SQL Server Agent Job History. Current production state was not rechecked on 2026-12-08.
 
 ## Current version
 
-The previous released source version is `1.1.0`, introduced by commit `63c4db8` (2026-09-14). **VehicleCheck v1.2.0 is published** at commit `ee1a255`, tag `v1.2.0`; **v1.2.1 is published** at commit `32ce2fb`, tag `v1.2.1`; **v1.2.2 is published** at commit `9305b88`, tag `v1.2.2`. Local `main` and `origin/main` are synchronized at `9305b88`. `APP_VERSION` is `1.2.2`; the maintained specs derive executable names and Windows metadata from it.
+The previous released source version is `1.1.0`, introduced by commit `63c4db8` (2026-09-14). **VehicleCheck v1.2.0 is published** at commit `ee1a255`, tag `v1.2.0`; **v1.2.1 is published** at commit `32ce2fb`, tag `v1.2.1`; **v1.2.2 is published** at release commit `9305b88`, tag `v1.2.2`. `APP_VERSION` is `1.2.2`; the maintained specs derive executable names and Windows metadata from it.
+
+## Development baseline — 2026-12-08
+
+- Local `main`, local `origin/main`, and GitHub `main` matched at `02eb6af`; the local and GitHub `v1.2.2` tag pointed to release commit `9305b88`. There were no tracked or staged changes and no unpublished local commits at the check. Direct `git ls-remote` failed; GitHub refs were checked through the GitHub interface.
+- The local suite passed: 58 tests, 0 failures, 0 errors, 0 skipped. The tests mock SQL and SMTP; no live integration was performed.
+- The virtual environment used Python 3.13.14, pyodbc 5.3.0, tzdata 2026.3, and PyInstaller 6.22.2; `pip check` passed and Tkinter imported without starting the GUI.
+- Both maintained specs and v1.2.2 executables were present. The GUI and notification executables were 11,841,577 and 9,159,730 bytes respectively, with expected product and version metadata.
 
 ## Packaging analysis
 
@@ -24,7 +42,9 @@ The previous released source version is `1.1.0`, introduced by commit `63c4db8` 
 - The old `VehicleCheck v1.1.0.spec` and existing GUI build/dist artifacts are preserved. The notification build does not use `main.py` or GUI resources, and it does not embed SMTP credentials.
 - Both maintained specs derive Windows version information from the same `APP_VERSION` in `version.py`; the notification executable identifies itself as `VehicleCheck Notifications`.
 
-## Current production state
+## Documented production state
+
+The production details below are historical owner-confirmed information and were not rechecked on 2026-12-08.
 
 - The application connects to SQL Server host `srv-sql` and production database CARSM (`carsm` in configuration), using application tables `dbo._CONFIG`, `dbo._VEHICLES`, and `dbo._INSPECTIONS`.
 - The project owner confirms that colleague PCs already run the GUI and connect successfully to `srv-sql` / CARSM.
@@ -59,9 +79,9 @@ The project owner confirms a controlled SMTP message was received and a later re
 | State | Status |
 |---|---|
 | Previous released source version | `1.1.0`. |
-| Published source versions | `1.2.0`, commit `ee1a255`, tag `v1.2.0`; `1.2.1`, commit `32ce2fb`, tag `v1.2.1`; `1.2.2`, commit `9305b88`, tag `v1.2.2`. Local `main` and `origin/main` are synchronized at `9305b88`. |
+| Published source versions | `1.2.0`, commit `ee1a255`, tag `v1.2.0`; `1.2.1`, commit `32ce2fb`, tag `v1.2.1`; `1.2.2`, commit `9305b88`, tag `v1.2.2`. |
 | v1.2.2 implementation / tests | **IMPLEMENTED / TESTED** — controlled SMTP CLI mode; 58 unit tests passed, no failures/errors; notification `--help` exited 0. SMTP live test and normal Agent execution are owner-confirmed production checks. |
-| v1.2.2 committed / pushed | **YES** — commit `9305b88`, tag `v1.2.2`; `main` and `origin/main` match. |
+| v1.2.2 committed / pushed | **YES** — release commit `9305b88`, tag `v1.2.2`. |
 | v1.2.2 deployed | **YES** — notification runner is installed at `C:\VehicleCheck\VehicleCheck-Notifications-1.2.2.exe`; SQL Server Agent job is enabled and configured. |
 | GUI release | Built and smoke-tested successfully; this task did not change its binary design. |
 | v1.2.0 preparation | Version source, GUI title, maintained spec, and Windows version metadata prepared. |
@@ -74,7 +94,7 @@ The project owner confirms a controlled SMTP message was received and a later re
 | v1.2.1 DAY27 dry-run | **PASS** — the network-enabled run exited 0 and processing succeeded with zero previews (no eligible DAY27 vehicles). No email or marker update occurred. Two sandboxed attempts had exited 1 with a generic failure. |
 | v1.2.1 secret check | No literal SMTP password assignment found in tracked source, specs, scripts, or documentation. No password is in executable metadata. |
 | v1.2.1 GUI startup smoke | **PASS** — responsive window opened with title `VehicleCheck v1.2.1`. The owner-confirmed v1.2.0 GUI smoke remains historical evidence only. |
-| Source publication | v1.2.0 remains published at tag commit `ee1a255`; v1.2.1 is published at tag commit `32ce2fb`; v1.2.2 is published at commit `9305b88`, tag `v1.2.2`. Current `main` and `origin/main` agree at `9305b88`. |
+| Source publication | v1.2.0 remains published at tag commit `ee1a255`; v1.2.1 is published at tag commit `32ce2fb`; v1.2.2 is published at release commit `9305b88`, tag `v1.2.2`. On 2026-12-08 local and GitHub `main` matched at `02eb6af`. |
 | v1.2.2 SMTP test mode | Behavior is **TESTED** by mocked unit tests: one `send_email()` call, no notification workflow or SQL marker functions, clean success/failure exit behavior, and invalid/incompatible argument rejection. The owner confirms the deployed v1.2.2 SMTP test succeeded and the email was received; it was not repeated during this documentation task. |
 | v1.2.2 tests | Full local suite passed: 58 tests, 0 failures, 0 errors. `git diff --check` passed. |
 | v1.2.2 GUI build | `dist/VehicleCheck-1.2.2.exe`, 11,841,577 bytes; PyInstaller 6.22.2. ProductName/FileDescription `VehicleCheck`, FileVersion `1.2.2.0`, ProductVersion `1.2.2` verified. Existing GUI design remains unchanged. |
@@ -112,9 +132,9 @@ Do not change to mark-before-send: that could permanently lose legitimate notifi
 
 Future technical work: evaluate a durable notification outbox/audit mechanism containing a notification identity, vehicle, notification type, inspection cycle, status, timestamps, and retry/recovery policy. This design is not implemented. It must not be described as providing exactly-once SMTP delivery.
 
-## Current worktree
+## Worktree at baseline verification — 2026-12-08
 
-The v1.2.2 patch changes the SMTP test CLI, its tests, the shared version, and release documentation. Existing unrelated untracked files and exports are preserved. No files have been staged. Build outputs are ignored; the maintained GUI and notification specs derive the release version from `version.py`.
+The v1.2.2 patch changed the SMTP test CLI, its tests, the shared version, and release documentation. At the baseline check, there were no tracked or staged changes; unrelated untracked files and exports were present, including `Romi/` as a new entry relative to the prior list. Build outputs are ignored; the maintained GUI and notification specs derive the release version from `version.py`.
 
 ## Next steps
 
