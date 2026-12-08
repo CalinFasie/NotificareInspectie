@@ -1,6 +1,6 @@
 # Operations guide
 
-## GUI v1.3.0 release preparation
+## GUI v1.3.0 published — 2026-12-08
 
 The operator confirms Inventory revision 3 was applied on `srv-sql` / CARSM,
 Windows identities and module access were configured, and initial administrative
@@ -11,9 +11,9 @@ accepts the `db_owner` privilege risk. Automatic import remains test-only. No
 SQL was run as part of this release preparation. The v1.2.2 notification runner
 remains operational and is separate from the GUI version.
 
-The GUI artifact name for this version is `VehicleCheck-1.3.0.exe`. Build and
-installation state must be recorded separately; colleague PC installation is
-not inferred from a local build.
+The published artifact is `VehicleCheck-1.3.0.exe` (13,034,525 bytes), SHA256
+`a9dda3fb16d9b33bd64c70d1f729187109857d12c8744d3f03334801ad866f79`. Obtain
+it from [GitHub Release v1.3.0](https://github.com/CalinFasie/NotificareInspectie/releases/tag/v1.3.0). Verify the SHA256 before distribution. Installation across all workstations is unconfirmed. SQL integration tests were not run. The separate v1.2.2 notification runner remains unchanged.
 
 This guide describes VehicleCheck v1.2.2 production operations. The notification runner is deployed on `srv-sql` and configured as a SQL Server Agent job. A controlled SMTP test, a manual Agent run, and the first automatic scheduled run have each been confirmed separately. The first automatic run is **PRODUCTION VERIFIED — 2026-10-09** from the exported SQL Server Agent Job History.
 
@@ -29,7 +29,7 @@ python -m venv .venv
 
 The database connection uses Windows integrated authentication. The Windows username must map to an active application account in `dbo._CONFIG`; permissions are enforced by the application. Colleague workstations using only the GUI do not need the SMTP password. Notification sending is a separate operation.
 
-The v1.2.2 GUI build is `VehicleCheck-1.2.2.exe`. Existing GUI connections from colleague PCs to SQL Server `srv-sql` and database `CARSM` are confirmed working; installation of the v1.2.2 GUI on every colleague PC has not been verified. Colleague PCs do not receive `VEHICLECHECK_SMTP_PASSWORD`.
+The current GUI release is `VehicleCheck-1.3.0.exe`; the notification runner remains `VehicleCheck-Notifications-1.2.2.exe`. Existing GUI connections from colleague PCs to SQL Server `srv-sql` and database `CARSM` are confirmed working; installation of the v1.2.2 GUI on every colleague PC has not been verified. Colleague PCs do not receive `VEHICLECHECK_SMTP_PASSWORD`.
 
 The vehicle selector supports Active, Inactive, and Toate. The main list colors the entire row text red when its displayed Countdown value is 3 or lower; missing Countdown values remain in the normal style.
 

@@ -140,3 +140,7 @@ DDL, security setup and metadata inspection require appropriate DBA privileges;
 tests of denial must run under separate restricted Windows identities. The
 import workflow can use a separate disposable VC_TEST_* database after installing
 the reviewed scripts. None of these provisioning steps has been performed.
+
+## Release v1.3.0 status
+
+The operator confirms Inventory revision 3, administrative initial import, and functional verification on CARSM. Those operator-run checks are distinct from the SQL integration suites documented above, which were not executed as part of the release. The v1.3.0 GUI is published; automatic import remains test-only. Existing SQL roles remain unchanged, and the operator accepts the db_owner privilege risk. Do not mark the prepared rollback, concurrency, or identity scenarios as SQL integration verified until their recorded execution results are available.

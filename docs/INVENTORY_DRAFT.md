@@ -1,9 +1,6 @@
-# Equipment and SDV: incomplete development draft
+# Equipment and SDV: implemented and GUI v1.3.0 published
 
-This document describes work in progress, not an operational release. Inventory
-tabs provide equipment and SDV operations through the authorized backend, but
-have not been integrated with SQL Server. No database migration or import has been run.
-Do not deploy the draft.
+Inventory GUI and data workflows are included in the published GUI v1.3.0. The operator confirms migration revision 3, initial administrative import and functional checks on CARSM. SQL integration test suites were not run by the release process. The automatic import utility remains test-only; the initial production import was performed administratively in SSMS. The operator confirms SQL roles remain unchanged and accepts the db_owner privilege risk. These are operator-confirmed facts, not an independent SQL audit.
 
 `inventory_rules.py` contains preliminary date and equipment status rules.
 `inventory_import.py` reads `Sheet1` offline, reports errors and warnings as
@@ -96,20 +93,17 @@ explicit test identities. It was not run. The absent permission procedure is
 treated as no module permission by permission queries; other connection errors
 propagate. Do not treat this draft as deployed or production verified.
 
-Excel preview, preparation, initial import draft and GUI export are implemented.
-SQL Server integration, concurrent operation, packaging, and deployed behavior are not tested.
-No production validation or deployment is claimed.
+Excel preview, preparation, administrative import tooling and GUI export are implemented and included in GUI v1.3.0. Operator-confirmed production state is recorded above. The SQL integration suites for transaction rollback, concurrency, and authorization were not run. GUI distribution to all workstations is unconfirmed.
 
 ## Stage 6 Excel draft
 
-Local verification: 187 unit tests passed, with 0 failures, 0 errors and 0
+Release verification: 192 unit tests passed, with 0 failures, 0 errors and 0
 skipped. These include real synthetic XLSX read/write tests and simulated GUI,
 SQL client and authorization behavior. `pip check` reported no broken
 requirements. `integration_stage6_sql.py` is prepared but was not run.
 
 `openpyxl` is a GUI dependency declared in `requirements.txt`; the GUI imports
-the export module, while the notification runner does not. A future GUI build
-must be checked for the dependency. No build was performed in this stage.
+the export module, while the notification runner does not. The published GUI build includes the required Excel support dependency.
 Examples for offline inspection and preparing a new file (neither command
 connects to SQL; preview output may contain source data):
 
@@ -132,10 +126,7 @@ Permission checking and filesystem publication are also separate operations: a
 revocation after the final check can race publication. Temporary-file cleanup
 can fail if the operating system denies deletion.
 
-Initial import uses the separately guarded `inventory_import_sql.sql` draft
-after a DBA has reviewed Inventory revision 3 and explicitly installed the
-import objects on a disposable authorized test database. Neither migration nor
-import was executed in this stage. For that separate future installation, in
+The guarded `inventory_import_sql.sql` utility is for explicit administrative/test use and was not used for the operator-confirmed initial production import. Automated import remains restricted to testing. For that separate future installation, in
 the same autocommit SQL session on the independently verified test database,
 set the following values and then run `inventory_import_sql.sql`:
 
@@ -171,11 +162,7 @@ assigned source-row identity within a persistent source lineage, retaining row
 hashes for change detection rather than treating content as physical identity.
 outer SQL transaction invokes the existing authorized procedures, whose nested
 transactions must be verified with rollback and concurrency tests. After a lost
-acknowledgement, do not retry before checking the batch outcome. The import
-procedure explicitly forbids CARSM; the CLI also rejects the known production
-host, but server aliases require independent target verification. SQL behavior,
-including rollback and transaction ownership, remains unverified. Import now
-uses OUTPUT parameters instead of `INSERT ... EXEC` to avoid its rollback restriction.
+acknowledgement, do not retry before checking the batch outcome. The import procedure explicitly forbids CARSM; the CLI also rejects the known production host. SQL behavior including rollback and transaction ownership remains unverified. Import uses OUTPUT parameters instead of `INSERT ... EXEC`.
 The client requires the supplied server name to equal SQL Server's canonical
 `SERVERPROPERTY('ServerName')` value; aliases, FQDNs or ports that do not match
 that value are refused, including common `localhost` configurations.

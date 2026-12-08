@@ -2,13 +2,16 @@
 
 This changelog records published source releases and verified local build artifacts. Release candidates are not published until separate Git release steps are completed.
 
-## v1.3.0 — GUI release candidate
+## v1.3.0 — GUI published (2026-12-08)
 
 - Updates the GUI application version to 1.3.0 with Inventory equipment and SDV modules, Excel export, and administrative initial import tooling.
 - The operator confirmed Inventory revision 3 was applied to `srv-sql` / CARSM, Windows identities and module access were configured, and the initial administrative import and functional checks completed: 41 equipment, 30 equipment inspections, 323 SDV, and 0 SDV movements.
 - Existing SQL roles remain unchanged; the operator accepts the `db_owner` privilege risk. Automatic import remains restricted to testing. No SQL or live production verification was performed for this release preparation.
 - The v1.2.2 notification runner remains operational and is not changed by this GUI version update.
-- Release checks: pending in this working tree. Source publication and release tag have not been performed.
+- Published at commit `d528b27c39bca85b679eb521ee5a2564be2e6cc0`, tag `v1.3.0`. GitHub Release and attached executable were verified by the operator.
+- `VehicleCheck-1.3.0.exe`: 13,034,525 bytes; SHA256 `a9dda3fb16d9b33bd64c70d1f729187109857d12c8744d3f03334801ad866f79`.
+- Local checks: 192 unit tests passed, 0 failures/errors; `pip check` and `git diff --check` passed. SQL integration tests were not run.
+- GUI distribution to all workstations is unconfirmed.
 
 ## v1.2.2 — Published (commit `9305b88`, tag `v1.2.2`)
 

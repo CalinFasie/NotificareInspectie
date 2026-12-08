@@ -112,12 +112,12 @@ This chronological log separates implemented behavior, tests, local commits, pro
 
 ### Future technical work
 
-## 2026-12-08 — Prepare VehicleCheck GUI v1.3.0
+## 2026-12-08 — Publish VehicleCheck GUI v1.3.0
 
 - **Decision:** Prepare the GUI as v1.3.0 with the existing Inventory equipment/SDV and Excel workflows; keep the notification runner at v1.2.2.
 - **Context:** The operator confirms Inventory revision 3 applied to CARSM, identities/access configured, and initial administrative import and functional checks completed (41 equipment, 30 inspections, 323 SDV, 0 movements). The operator accepts the existing `db_owner` risk; SQL roles remain unchanged and automated import remains test-only.
 - **Consequences:** No SQL or notification service changes are part of this release preparation. Operator-confirmed production state is not represented as independently retested. Release checks, build and publication status are recorded separately.
-- **Status:** GUI release preparation; publication requires separate release steps.
+- **Status:** Published at commit `d528b27c39bca85b679eb521ee5a2564be2e6cc0`, tag `v1.3.0`; GitHub Release verified by operator. GUI distribution to all workstations unconfirmed. SQL integration tests were not run.
 
 ### Future technical work
 

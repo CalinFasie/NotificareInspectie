@@ -1,6 +1,6 @@
 # Project status
 
-## GUI v1.3.0 release preparation
+## GUI v1.3.0 published — 2026-12-08
 
 The operator confirms Inventory revision 1 / script revision 3 was applied to
 `srv-sql` / CARSM, Windows identities and module access were configured, and the
@@ -8,8 +8,15 @@ initial administrative import and functional checks completed: 41 equipment,
 30 equipment inspections, 323 SDV, and 0 SDV movements. These facts were not
 independently repeated. Existing SQL roles remain unchanged; the operator
 accepts the `db_owner` privilege risk. Automated import remains test-only.
-The v1.2.2 notification runner remains operational. Release tests and GUI build
-are pending until verified in this work session; no publication is implied.
+The v1.2.2 notification runner remains unchanged and operational. The release
+is published at commit `d528b27c39bca85b679eb521ee5a2564be2e6cc0`, tag
+`v1.3.0`. The operator verified the GitHub release and asset. GUI installation
+across all workstations is unconfirmed. SQL integration tests were not run.
+
+Artifact: `VehicleCheck-1.3.0.exe`, 13,034,525 bytes, SHA256
+`a9dda3fb16d9b33bd64c70d1f729187109857d12c8744d3f03334801ad866f79`.
+Local verification: 192 tests passed, 0 failures/errors; `pip check` and
+`git diff --check` passed.
 
 **Baseline verification date:** 2026-12-08
 
@@ -21,11 +28,11 @@ are pending until verified in this work session; no publication is implied.
 
 **Business timezone:** Europe/Bucharest
 
-VehicleCheck v1.2.0 is published at commit `ee1a255`, tag `v1.2.0`. v1.2.1 is published at commit `32ce2fb`, tag `v1.2.1`. VehicleCheck v1.2.2 is published at release commit `9305b88`, tag `v1.2.2`. Its notification runner was deployed on `srv-sql` and the SQL Server Agent job configured. The first automatic scheduled execution is **PRODUCTION VERIFIED — 2026-10-09** from owner-provided SQL Server Agent Job History. Current production state was not rechecked on 2026-12-08.
+VehicleCheck v1.2.0 is published at commit `ee1a255`, tag `v1.2.0`. v1.2.1 is published at commit `32ce2fb`, tag `v1.2.1`. VehicleCheck v1.2.2 is published at release commit `9305b88`, tag `v1.2.2`. VehicleCheck GUI v1.3.0 is published at commit `d528b27c39bca85b679eb521ee5a2564be2e6cc0`, tag `v1.3.0`. Its notification runner was deployed on `srv-sql` and the SQL Server Agent job configured. The first automatic scheduled execution is **PRODUCTION VERIFIED — 2026-10-09** from owner-provided SQL Server Agent Job History. Current production state was not rechecked on 2026-12-08.
 
 ## Current version
 
-The previous released source version is `1.1.0`, introduced by commit `63c4db8` (2026-09-14). **VehicleCheck v1.2.0 is published** at commit `ee1a255`, tag `v1.2.0`; **v1.2.1 is published** at commit `32ce2fb`, tag `v1.2.1`; **v1.2.2 is published** at release commit `9305b88`, tag `v1.2.2`. `APP_VERSION` is `1.2.2`; the maintained specs derive executable names and Windows metadata from it.
+The previous released source version is `1.1.0`, introduced by commit `63c4db8` (2026-09-14). **VehicleCheck v1.2.0 is published** at commit `ee1a255`, tag `v1.2.0`; **v1.2.1 is published** at commit `32ce2fb`, tag `v1.2.1`; **v1.2.2 is published** at release commit `9305b88`, tag `v1.2.2`. `APP_VERSION` is `1.3.0`; the GUI spec derives its executable name and Windows metadata from it. The separate notification runner remains v1.2.2.
 
 ## Development baseline — 2026-12-08
 

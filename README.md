@@ -2,10 +2,10 @@
 
 Aplicație Windows pentru vehicule, CRP, inspecții și notificări email.
 
-Versiunea GUI pregătită pentru release este 1.3.0. Include gestionarea
+Versiunea GUI publicată este 1.3.0. Include gestionarea
 Echipamentelor și SDV, export Excel și instrumente administrative pentru
 importul inițial. Runnerul de notificări v1.2.2 rămâne separat și operațional;
-importul automat este restricționat la testare. Detalii în [operațiuni](docs/OPERATIONS.md).
+importul automat este restricționat la testare. Descărcați [VehicleCheck GUI v1.3.0](https://github.com/CalinFasie/NotificareInspectie/releases/tag/v1.3.0). Detalii în [operațiuni](docs/OPERATIONS.md).
 
 ## Documentație de proiect
 
