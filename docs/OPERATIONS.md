@@ -1,5 +1,23 @@
 # Operations guide
 
+## GUI v1.3.1 release candidate — 2026-12-09 (not published)
+
+This local GUI release candidate is based on table presentation changes in
+commit `bdfe374`. It updates the shared application version to `1.3.1` and
+builds only `VehicleCheck-1.3.1.exe`. The v1.2.2 notification runner remains
+unchanged; no notification executable is built. The existing published GUI
+remains v1.3.0 until separate commit, tag, and release actions are authorized.
+
+The complete unit suite passed: 195 tests, 0 failures, 0 errors, 0 skipped.
+`pip check` and `git diff --check` passed. PyInstaller 6.22.2 built
+`dist/VehicleCheck-1.3.1.exe`, size 13,035,626 bytes, SHA256
+`77C8B802A4A9A40A5F9221780055E3C760817C7F988ADD3895E31C7095B1106A`.
+Windows metadata reports FileVersion `1.3.1.0` and ProductVersion `1.3.1`.
+
+The operator confirmed manual verification of the GUI executable. This check
+was not independently repeated during this release task. No notification
+executable was rebuilt.
+
 ## GUI v1.3.0 published — 2026-12-08
 
 The operator confirms Inventory revision 3 was applied on `srv-sql` / CARSM,

@@ -119,6 +119,12 @@ This chronological log separates implemented behavior, tests, local commits, pro
 - **Consequences:** No SQL or notification service changes are part of this release preparation. Operator-confirmed production state is not represented as independently retested. Release checks, build and publication status are recorded separately.
 - **Status:** Published at commit `d528b27c39bca85b679eb521ee5a2564be2e6cc0`, tag `v1.3.0`; GitHub Release verified by operator. GUI distribution to all workstations unconfirmed. SQL integration tests were not run.
 
+## 2026-12-09 — Prepare VehicleCheck GUI v1.3.1
+
+- **Decision:** Prepare a GUI-only v1.3.1 candidate from main commit `bdfe374`, including the shared table style, visual row numbering, and alternating row fills across all seven tables.
+- **Constraints:** Keep existing column widths, selection, sort, scroll, warning colors, SQL, authentication, permissions, and notification behavior unchanged. Preserve the v1.2.2 notification runner and do not build a replacement notification executable.
+- **Status:** GUI-only candidate built locally; 195 unit tests, `pip check`, and `git diff --check` passed. The operator confirmed manual verification of the GUI executable; it was not independently repeated during this preparation. The executable metadata and hash are recorded in `docs/PROJECT_STATUS.md`. Commit, push, tag, and release are pending.
+
 ### Future technical work
 
 Evaluate a durable notification outbox/audit mechanism with a notification identity, vehicle, notification type, inspection cycle, status, timestamps, and retry/recovery policy. It is not implemented. It must not be represented as guaranteeing exactly-once SMTP delivery.

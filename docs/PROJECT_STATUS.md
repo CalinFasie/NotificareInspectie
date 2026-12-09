@@ -1,5 +1,21 @@
 # Project status
 
+## GUI v1.3.1 release preparation — 2026-12-09
+
+Release candidate based on commit `bdfe374`. It contains the shared table
+presentation, visual row numbering, alternating row fills, and the `1.3.1`
+application version. No column widths, SQL, authentication, permissions, or
+notification behavior are changed. The v1.2.2 notification runner remains
+unchanged and no notification executable is built. This candidate is not yet
+committed, tagged, or published. The full unit suite passed (195 tests, 0
+failures, 0 errors, 0 skipped); `pip check` and `git diff --check` passed.
+PyInstaller 6.22.2 produced `dist/VehicleCheck-1.3.1.exe` (13,035,626 bytes,
+SHA256 `77C8B802A4A9A40A5F9221780055E3C760817C7F988ADD3895E31C7095B1106A`).
+Windows metadata reports FileVersion `1.3.1.0` and ProductVersion `1.3.1`.
+The operator confirmed manual verification of the GUI executable; this check
+was not independently repeated during this release task. The notification
+executable was not rebuilt.
+
 ## GUI v1.3.0 published — 2026-12-08
 
 The operator confirms Inventory revision 1 / script revision 3 was applied to
@@ -32,7 +48,7 @@ VehicleCheck v1.2.0 is published at commit `ee1a255`, tag `v1.2.0`. v1.2.1 is pu
 
 ## Current version
 
-The previous released source version is `1.1.0`, introduced by commit `63c4db8` (2026-09-14). **VehicleCheck v1.2.0 is published** at commit `ee1a255`, tag `v1.2.0`; **v1.2.1 is published** at commit `32ce2fb`, tag `v1.2.1`; **v1.2.2 is published** at release commit `9305b88`, tag `v1.2.2`. `APP_VERSION` is `1.3.0`; the GUI spec derives its executable name and Windows metadata from it. The separate notification runner remains v1.2.2.
+The previous released source version is `1.1.0`, introduced by commit `63c4db8` (2026-09-14). **VehicleCheck v1.2.0 is published** at commit `ee1a255`, tag `v1.2.0`; **v1.2.1 is published** at commit `32ce2fb`, tag `v1.2.1`; **v1.2.2 is published** at release commit `9305b88`, tag `v1.2.2`; **GUI v1.3.0 is published** at commit `d528b27c39bca85b679eb521ee5a2564be2e6cc0`, tag `v1.3.0`. `APP_VERSION` is `1.3.1` for the locally prepared GUI release candidate; v1.3.0 remains the latest published GUI release. The separate notification runner remains v1.2.2 and is not rebuilt for this candidate.
 
 ## Development baseline — 2026-12-08
 

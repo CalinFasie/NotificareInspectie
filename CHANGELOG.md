@@ -2,6 +2,17 @@
 
 This changelog records published source releases and verified local build artifacts. Release candidates are not published until separate Git release steps are completed.
 
+## v1.3.1 — GUI release candidate (not published, 2026-12-09)
+
+- Based on table presentation changes in commit `bdfe374`.
+- Adds a shared table style with the visual `Nr. crt.` column, dynamic numbering, and alternating white / light-gray row backgrounds across seven tables.
+- Sets the GUI version and executable metadata source to `1.3.1`; no column widths or other UI behavior are changed.
+- The existing `VehicleCheck-Notifications-1.2.2.exe` remains unchanged. No notification executable is built for this candidate.
+- Verification: 195 unit tests passed (0 failures, 0 errors, 0 skipped); `pip check` and `git diff --check` passed. PyInstaller 6.22.2 built the GUI executable only.
+- Artifact: `dist/VehicleCheck-1.3.1.exe`, 13,035,626 bytes; SHA256 `77C8B802A4A9A40A5F9221780055E3C760817C7F988ADD3895E31C7095B1106A`. Windows metadata reports FileVersion `1.3.1.0` and ProductVersion `1.3.1`.
+- Manual verification of the GUI executable was confirmed by the operator; it was not independently repeated during this release task.
+- This candidate is not committed, tagged, or published.
+
 ## v1.3.0 — GUI published (2026-12-08)
 
 - Updates the GUI application version to 1.3.0 with Inventory equipment and SDV modules, Excel export, and administrative initial import tooling.
