@@ -9,6 +9,7 @@ import inventory_export
 from inventory_export_ui import export_dialog
 from config import app_today
 from inventory_rules import equipment_status, validate_inspection_dates, validate_management_dates
+from table_ui import configure_table, renumber_table
 
 
 DATE_FORMAT = "%d.%m.%Y"
@@ -103,6 +104,7 @@ class EquipmentView:
         table.columnconfigure(0, weight=1)
         table.rowconfigure(0, weight=1)
         self.tree = ttk.Treeview(table, columns=COLUMNS, show="headings", selectmode="browse")
+        configure_table(self.tree)
         self.tree.grid(row=0, column=0, sticky="nsew")
         vertical = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         horizontal = ttk.Scrollbar(table, orient="horizontal", command=self.tree.xview)
@@ -229,6 +231,7 @@ class EquipmentView:
         for row in visible:
             display = equipment_display(row, today)
             self.tree.insert("", "end", iid=str(row.EquipmentID), values=display["values"], tags=(display["tag"],))
+        renumber_table(self.tree)
         if selected_id in self._rows:
             self.tree.selection_set(selected_id)
             self.tree.focus(selected_id)
@@ -266,6 +269,7 @@ class EquipmentView:
                 return (0, value.casefold())
             for index, iid in enumerate(sorted(self.tree.get_children(""), key=key, reverse=reverse)):
                 self.tree.move(iid, "", index)
+            renumber_table(self.tree)
             self._sort_reverse[column] = not reverse
             self._active_sort = (column, reverse)
         self._action(sort)
@@ -370,6 +374,7 @@ class EquipmentView:
         window.rowconfigure(0, weight=1)
         names = ("InspectionType", "InspectionDate", "DueDate", "DocumentNumber", "Notes", "RecordedByConfigID", "RecordedAt")
         tree = ttk.Treeview(window, columns=names, show="headings")
+        configure_table(tree)
         tree.grid(row=0, column=0, sticky="nsew")
         for name, label in zip(names, ("Tip", "Data verificării", "Scadență", "Document", "Observații", "ID utilizator", "Înregistrat la")):
             tree.heading(name, text=label)
@@ -382,6 +387,7 @@ class EquipmentView:
         for item in history:
             recorded = item.RecordedAt.strftime("%d.%m.%Y %H:%M:%S") if item.RecordedAt else ""
             tree.insert("", "end", values=(item.InspectionType, _date_text(item.InspectionDate), _date_text(item.DueDate), item.DocumentNumber or "", item.Notes or "", item.RecordedByConfigID, recorded))
+        renumber_table(tree)
         def export_history():
             def build():
                 self._check()

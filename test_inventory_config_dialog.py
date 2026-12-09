@@ -41,6 +41,8 @@ class Tree(Widget):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.rows = {}
+        self.texts = {}
+        self.tags = {}
         self.selected = ()
         self.callbacks = {}
 
@@ -58,6 +60,14 @@ class Tree(Widget):
 
     def insert(self, parent, index, iid, values):
         self.rows[iid] = values
+        self.texts[iid] = ""
+        self.tags[iid] = ()
+
+    def item(self, iid, key=None, **kwargs):
+        self.texts[iid] = kwargs.get("text", self.texts[iid])
+        self.tags[iid] = kwargs.get("tags", self.tags[iid])
+        if key == "tags":
+            return self.tags.get(iid, ())
 
     def selection(self):
         return self.selected

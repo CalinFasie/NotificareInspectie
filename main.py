@@ -10,6 +10,7 @@ import inventory_db
 import equipment_ui
 import sdv_ui
 import pyodbc
+from table_ui import configure_table, renumber_table
 
 
 DATE_FORMAT = "%Y-%m-%d"
@@ -414,6 +415,7 @@ class VehicleCheckApp:
             show="headings",
             selectmode="browse",
         )
+        configure_table(self.tree)
         self.tree.tag_configure("countdown_warning", foreground="red")
 
         headings = {
@@ -629,6 +631,7 @@ class VehicleCheckApp:
                         status["status"],
                     ),
                 )
+            renumber_table(self.tree)
 
         except Exception as exc:
             messagebox.showerror(
@@ -1218,6 +1221,7 @@ class VehicleCheckApp:
             ),
             show="headings",
         )
+        configure_table(tree)
 
         tree.heading("ID", text="ID")
         tree.heading("Date", text="Data")
@@ -1268,6 +1272,7 @@ class VehicleCheckApp:
                         ),
                     ),
                 )
+            renumber_table(tree)
 
         def edit():
             selection = tree.selection()
@@ -1431,6 +1436,7 @@ class VehicleCheckApp:
         roles = ("SELLER", "ADVISOR", "SELLER_MANAGER", "ADVISOR_MANAGER",
                  "GENERAL_MANAGER", "ADMIN")
         tree = ttk.Treeview(window, columns=fields + ("Active",), show="headings", height=10)
+        configure_table(tree)
         for field in fields + ("Active",):
             tree.heading(field, text=field)
             tree.column(field, width=140)
@@ -1500,6 +1506,7 @@ class VehicleCheckApp:
                 tree.insert("", "end", iid=str(user.ConfigID),
                             values=tuple(getattr(user, field) or "" for field in fields)
                             + ("Da" if user.Active else "Nu",))
+            renumber_table(tree)
 
         def select(_event):
             selection = tree.selection()

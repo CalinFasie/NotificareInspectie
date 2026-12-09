@@ -10,6 +10,7 @@ import inventory_export
 from inventory_export_ui import export_dialog
 from config import app_today
 from inventory_rules import validate_management_dates
+from table_ui import configure_table, renumber_table
 
 STATES = {"Active": "active", "Inactive": "inactive", "Toate": "all"}
 AVAILABILITY = {"Toate": None, "Disponibil": "AVAILABLE", "Predat": "HANDED_OUT",
@@ -121,6 +122,7 @@ class SDVView:
         headings = ("Denumire", "Cod piesă", "Poziție", "Gestionar", "Tehnician", "Predare", "Primire",
                     "Intrare gestiune", "Ieșire gestiune", "Disponibilitate", "Stare gestiune")
         self.tree = ttk.Treeview(table, columns=self.columns, show="headings", selectmode="browse")
+        configure_table(self.tree)
         for column, heading in zip(self.columns, headings):
             self.tree.heading(column, text=heading, command=lambda name=column: self.sort_by(name))
             self.tree.column(column, width=145, minwidth=80, stretch=True)
@@ -208,6 +210,7 @@ class SDVView:
         self.rows = {str(row.SDVID): row for row in rows}
         for iid, row in self.rows.items():
             self.tree.insert("", "end", iid=iid, values=self._display(row))
+        renumber_table(self.tree)
         if selected is not None and str(selected) in self.rows:
             self.tree.selection_set(str(selected))
             self.tree.focus(str(selected))
@@ -241,6 +244,7 @@ class SDVView:
             return sort_value(value)
         for index, iid in enumerate(sorted(self.tree.get_children(), key=key, reverse=reverse)):
             self.tree.move(iid, "", index)
+        renumber_table(self.tree)
 
     def _new_dialog(self, title):
         if not self._guard():
@@ -447,6 +451,7 @@ class SDVView:
             return
         columns = ("Custodian", "Technician", "HandedAt", "HandedByConfigID", "HandedNotes", "ReceivedAt", "ReceivedByConfigID", "ReceivedNotes")
         tree = ttk.Treeview(window, columns=columns, show="headings")
+        configure_table(tree)
         labels = ("Gestionar", "Tehnician", "Predare", "Înregistrat de (ID)", "Observații predare", "Primire", "Înregistrat de (ID)", "Observații primire")
         for column, label in zip(columns, labels):
             tree.heading(column, text=label)
@@ -455,6 +460,7 @@ class SDVView:
             tree.insert("", "end", values=(row.Custodian, row.Technician, format_datetime(row.HandedAt),
                         row.HandedByConfigID, row.HandedNotes or "", format_datetime(row.ReceivedAt),
                         row.ReceivedByConfigID or "", row.ReceivedNotes or ""))
+        renumber_table(tree)
         vertical = ttk.Scrollbar(window, orient="vertical", command=tree.yview)
         horizontal = ttk.Scrollbar(window, orient="horizontal", command=tree.xview)
         tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
